@@ -5,7 +5,7 @@ class TrainerDatabase extends SQLDataSource {
     const queryRes = await this.knex
       .first()
       .select('t.name')
-      .from('trainers as t')
+      .from('pokemon_v2_trainer as t')
       .where('t.id', trainerId)
 
     return queryRes ? queryRes.name : null;
@@ -14,7 +14,7 @@ class TrainerDatabase extends SQLDataSource {
   async editTrainerName(trainerId, name) {
     const queryRes = await this.knex
       .update({ name })
-      .from('trainers')
+      .from('pokemon_v2_trainer')
       .where('id', trainerId)
       .returning('*')
 
@@ -23,11 +23,11 @@ class TrainerDatabase extends SQLDataSource {
 
   async getParty(trainerId) {
     const queryRes = await this.knex
-      .select('p.pokemonId')
-      .from('party as p')
-      .where('p.trainerId', trainerId)
+      .select('p.pokemon_id')
+      .from('pokemon_v2_party as p')
+      .where('p.trainer_id', trainerId)
 
-    const pokemonIds = queryRes.map((partyRow) => partyRow.pokemonId);
+    const pokemonIds = queryRes.map((partyRow) => partyRow.pokemon_id).filter(Boolean);
 
     return pokemonIds;
   }
@@ -35,15 +35,15 @@ class TrainerDatabase extends SQLDataSource {
   async addPokemonToParty(trainerId, pokemonId) {
     const queryRes = await this.knex
       .insert({
-        trainerId,
-        pokemonId
+        trainer_id: trainerId,
+        pokemon_id: pokemonId
       })
-      .into('party')
+      .into('pokemon_v2_party')
       .returning('*')
 
     if (queryRes[0]) {
       // return queryRes[0].trainerId
-      return queryRes[0].pokemonId
+      return queryRes[0].pokemon_id
     }
 
     return null
@@ -51,13 +51,13 @@ class TrainerDatabase extends SQLDataSource {
 
   async removePokemonFromParty(trainerId, pokemonId) {
     const subquery = this.knex()
-      .from('party')
+      .from('pokemon_v2_party')
       .select('id')
-      .where({ trainerId, pokemonId })
+      .where({ trainer_id: trainerId, pokemon_id: pokemonId })
       .limit(1);
     
     const numDeletedPokemon = await this.knex()
-      .from('party')
+      .from('pokemon_v2_party')
       .where('id', 'in', subquery)
       .del()
     

@@ -179,7 +179,7 @@ class MovesDatabase extends SQLDataSource {
 
     async getSinglePokemonLearnMethodIds(pokemonId, moveId, gameName) {
         const queryRes = await this.knex
-            .select('pm.move_learn_method_id', 'pm.level', 'v.id')
+            .select('pm.move_learn_method_id', 'pm.level', 'v.id', 'pm.version_group_id', 'pm.move_id')
             .from('pokemon_v2_pokemonmove as pm')
             .innerJoin(
                 'pokemon_v2_version as v',
@@ -267,6 +267,18 @@ class MovesDatabase extends SQLDataSource {
         const gameIds = queryRes ? queryRes.map((gameObj) => gameObj.id) : null;
 
         return gameIds;
+    }
+
+    async getMachineForMove(moveId, versionGroupId) {
+        const queryRes = await this.knex
+            .first()
+            .select('machine.machine_number', 'machine.item_id')
+            .from('pokemon_v2_machine as machine')
+            .where('machine.move_id', moveId)
+            .where('machine.version_group_id', versionGroupId)
+            .cache(MINUTE);
+
+        return queryRes ? queryRes : null;
     }
 }
 

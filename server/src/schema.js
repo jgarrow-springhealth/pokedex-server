@@ -16,32 +16,37 @@ const typeDefs = gql`
     query for an individual Pokemon's info
     """
     type Pokemon { 
+        "image url of the queried Pokemon -- not a pixel sprite"
+        image: String
         "array of Sprite objects"
         sprites: Sprites 
-        "array of DexEntry objects"
-        pokedex_entries: [DexEntry] 
+        """
+        array of DexEntry objects
+        filterByForm: if true, only returns flavor texts from games where this specific form was introduced (e.g., Alolan forms show only Sun/Moon entries). If false or omitted, returns all flavor texts but prioritizes form-specific ones first.
+        """
+        pokedex_entries(filterByForm: Boolean): [DexEntry!]! 
         "array of all criteria that must be met for the queried Pokemon to evolve"
-        evolution_criteria(game: String): [EvolutionCriteria]
+        evolution_criteria(game: String): [EvolutionCriteria!]!
         "what triggers the queried Pokemon to evolve if all evolution criteria have been met"
         evolution_trigger: String
         "array of Pokemon that the queried Pokemon can evolve into"
-        evolves_to: [Pokemon]
+        evolves_to: [Pokemon!]!
         "Pokemon that the queried Pokemon evolves from"
         evolves_from: Pokemon
         "the Pokemon at the 'beginning' of the queried Pokemon's evolution chain (i.e. Charmander, even if you requested Charizard)"
         evolution_chain_start: Pokemon!
         "array of Move objects"
-        moves(game: String!): [Move] 
+        moves(game: String!): [Move!]! 
         "array of Games that the queried Pokemon is found in"
-        games: [Game]
+        games: [Game!]!
         "array of Locations that the queried Pokemon can be found in"
-        locations: [Location] 
+        locations: [Location!]! 
         "array of Abilities that the queried Pokemon can have"
-        abilities(game: String): [Ability] 
+        abilities(game: String): [Ability!]! 
         "array of the different EggGroups that the queried Pokemon belongs to"
-        egg_groups: [EggGroup]
+        egg_groups: [EggGroup!]!
         "array of all the different Types of the queried Pokemon"
-        types: [Type]
+        types: [Type!]!
         "percent chance of the queried Pokémon being female (-1 for genderless)"
         gender_rate: Float 
         "base stats of the queried Pokemon"
@@ -51,13 +56,13 @@ const typeDefs = gql`
         generation: String
         is_baby: Boolean
         base_experience: Int
-        id: Int # want the number that is used for the pokemon endpoint
+        id: Int! # want the number that is used for the pokemon endpoint
         name: String
         nat_dex_num: Int
         "height in meters"
-        height: Int 
+        height: Float 
         "weight in kilograms"
-        weight: Int 
+        weight: Float 
         "basic color of the queried Pokemon"
         color: String
         "dominant color of the queried Pokemon's image"
@@ -71,7 +76,7 @@ const typeDefs = gql`
         "true if it's the default form, false if it's a variant (i.e. alola, galar, mega, etc)"
         is_default: Boolean 
         "array of different variant forms of the queried Pokemon"
-        variants: [Pokemon]
+        variants: [Pokemon!]!
     }
 
     type Dominant_Color {
@@ -88,38 +93,40 @@ const typeDefs = gql`
     """
     type Type {
         name: String
-        id: Int
+        id: Int!
+        "Use in an evolution_criteria query; returns the name of the evolution criteria that must have been met for the Pokémon to have evolved"
+        evolution_criteria_name: String
         "array of super effective Types that the queried type receives double damage from"
-        double_damage_from: [Type]
+        double_damage_from: [Type!]!
         "array of Types the queried type inflicts double damage upon"
-        double_damage_to: [Type]
+        double_damage_to: [Type!]!
         "array of not very effective Types the queried type receives half damage from"
-        half_damage_from: [Type]
+        half_damage_from: [Type!]!
         "array of Types the queried type inflicts double damage upon"
-        half_damage_to: [Type]
+        half_damage_to: [Type!]!
         "array of ineffective Types the queried type receives no damage from"
-        no_damage_from: [Type]
+        no_damage_from: [Type!]!
         "array of Types the queried type inflicts no damage upon"
-        no_damage_to: [Type]
+        no_damage_to: [Type!]!
         "array of Pokemon that have the queried Type"
-        pokemon: [Pokemon]
+        pokemon: [Pokemon!]!
     }
 
     type EggGroup {
-        id: Int
+        id: Int!
         name: String
         "array of Pokemon in the queried egg group"
-        pokemon: [Pokemon] 
+        pokemon: [Pokemon!]! 
     }
 
     type Ability {
-        id: Int
+        id: Int!
         name: String
         is_hidden: Boolean
         effect: String
         description: String
         "array of Pokemon that can have the queried Ability"
-        pokemon: [Pokemon]
+        pokemon: [Pokemon!]!
     }
 
     type Sprites {
@@ -152,15 +159,17 @@ const typeDefs = gql`
     type DexEntry {
         description: String
         "game/version the queried DexEntry is from"
-        game: Game
+        game: Game!
     }
 
     type Move {
-        id: Int
+        id: Int!
         name: String
-        type: Type
+        "Use in an evolution_criteria query; returns the name of the evolution criteria that must have been met for the Pokémon to have evolved"
+        evolution_criteria_name: String
+        type: Type!
         "level, egg, move tutor, tm/hm"
-        learn_methods: [MoveLearnMethod]
+        learn_methods: [MoveLearnMethod!]!
         power: Int
         accuracy: Int
         pp: Int
@@ -172,57 +181,69 @@ const typeDefs = gql`
         "physical or special"
         damage_class: String
         description: String
-        original_games: [Game]
+        original_games: [Game!]!
     }
 
     type MoveLearnMethod {
         "how the Pokemon learns the queried Move"
         method: String
         level_learned_at: Int
-        games: [Game]
+        games: [Game!]!
+        "machine information (TM/HM details) if the learn method is machine"
+        machine: Machine
+    }
+
+    type Machine {
+        "machine number (e.g. 1 for TM01 or HM01)"
+        machine_number: Int!
+        "item that represents this machine (contains TM/HM info in the name)"
+        item: Item!
     }
 
     type MoveDescription {
         description: String
-        games: [Game]
+        games: [Game!]!
     }
 
     type Location {
-        id: Int
+        id: Int!
         name: String
+        "Use in an evolution_criteria query; returns the name of the evolution criteria that must have been met for the Pokémon to have evolved"
+        evolution_criteria_name: String
         region: Region
         "array of games/versions in which pokemon are found at the queried Location"
-        games: [Game]
+        games: [Game!]!
         "array of Pokemon that can be found at the queried Location"
-        pokemon: [Pokemon]
+        pokemon: [Pokemon!]!
     }
 
     type Region {
-        id: Int
+        id: Int!
         name: String
         "array of Games the queried Region is found in"
-        games: [Game]
+        games: [Game!]!
         "array of Locations that are in the queried Region"
-        locations: [Location]
+        locations: [Location!]!
     }
 
     type Game {
-        id: Int
+        id: Int!
         name: String
         generation: String
         "array of Regions that are found in the queried Game"
-        regions: [Region]
+        regions: [Region!]!
     }
 
     type NameAndId {
-        id: Int
+        id: Int!
         name: String
     }
 
     type Item {
-        id: Int
+        id: Int!
         name: String
         "Use in an evolution_criteria query; returns the name of the evolution criteria that must have been met for the Pokémon to have evolved"
+        evolution_criteria_name: String
         effect: String
         description: String
         cost: Int
@@ -232,28 +253,32 @@ const typeDefs = gql`
     }
 
     type Gender {
-        id: Int
+        id: Int!
         name: String
+        "Use in an evolution_criteria query; returns the name of the evolution criteria that must have been met for the Pokémon to have evolved"
+        evolution_criteria_name: String
     }
 
     type Trainer {
-        id: Int
-        name: String
-        party: [Pokemon]
+        id: Int!
+        name: String!
+        party: [Pokemon!]!
     }
 
     type Query {
         "get range of Pokemon starting from start variable"
-        allPokemon(limit: Int, filter: Boolean): [Pokemon]
-        allAbilities: [Ability]
-        allTypes(start: Int, end: Int): [Type]
-        allEggGroups: [EggGroup]
-        allLocations: [Location]
-        allMoves: [Move]
-        allRegions: [Region]
-        allGames: [Game]
-        allItems: [Item]
-        pokemon(id: Int!): Pokemon
+        allPokemon(limit: Int, filter: Boolean, page: Int, pageSize: Int): [Pokemon!]!
+        allAbilities: [Ability!]!   
+        allTypes(start: Int, end: Int): [Type!]!
+        allEggGroups: [EggGroup!]!
+        allLocations: [Location!]!
+        allMoves: [Move!]!
+        allRegions: [Region!]!
+        allGames: [Game!]!
+        allItems: [Item!]!
+        pokemon(id: Int, name: String): Pokemon
+        "search for Pokemon by name (partial match) or national dex number"
+        searchForPokemon(name: String, nat_dex_number: Int): [Pokemon!]!
         ability(id: Int!, game: String): Ability
         type(id: Int!): Type
         eggGroup(id: Int!): EggGroup

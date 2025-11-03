@@ -30,6 +30,7 @@ const resolvers = {
         name: (parent, _, { dataSources }) => {
             return dataSources.genderDb.getGenderName(parent.genderId);
         },
+        evolution_criteria_name: (parent) => parent.evolution_criteria_name,
     },
     EvolutionCriteria: {
         __resolveType(obj) {

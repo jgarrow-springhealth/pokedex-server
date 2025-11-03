@@ -4,6 +4,7 @@ const locationResolvers = {
         name: (parent, _, { dataSources }) => {
             return dataSources.locationsDb.getLocationName(parent.locationId);
         },
+        evolution_criteria_name: (parent) => parent.evolution_criteria_name,
         games: (parent, _, { dataSources }) => {
             return dataSources.locationsDb.getLocationGameIds(parent.locationId);
         },

@@ -4,6 +4,7 @@ const typeResolvers = {
         name: (parent, _, { dataSources }) => {
             return dataSources.typesDb.getTypeName(parent.typeId);
         },
+        evolution_criteria_name: (parent) => parent.evolution_criteria_name,
         double_damage_from: (parent, _, { dataSources }) => {
             return dataSources.typesDb.getTypeDoubleDamageFromIds(parent.typeId);
         },

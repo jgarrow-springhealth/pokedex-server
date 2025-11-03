@@ -1,7 +1,7 @@
 const rootQueryResolvers = {
     Query: {
         allPokemon: (_, args, { dataSources }) => {
-            return dataSources.pokemonDb.getAllPokemonIds(args.limit, args.filter);
+            return dataSources.pokemonDb.getAllPokemonIds(args.limit, args.filter, args.page, args.pageSize);
         },
         allAbilities: (_, __, { dataSources }) => {
             return dataSources.abilitiesDb.getAllAbilityIds();
@@ -47,7 +47,19 @@ const rootQueryResolvers = {
                 };
             });
         },
-        pokemon: (_, args) => args.id,
+        pokemon: async (_, args, { dataSources }) => {
+            if (args.id) {
+                return args.id;
+            } else if (args.name) {
+                const pokemonId = await dataSources.pokemonDb.getPokemonIdByName(args.name);
+                return pokemonId;
+            }
+            return null;
+        },
+        searchForPokemon: async (_, args, { dataSources }) => {
+            const pokemonIds = await dataSources.pokemonDb.searchPokemon(args.name, args.nat_dex_number);
+            return pokemonIds;
+        },
         game: (_, args) => args.id,
         region: (_, args) => args.id,
         move: (_, args) => {

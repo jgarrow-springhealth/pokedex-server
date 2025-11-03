@@ -4,6 +4,7 @@ const itemResolvers = {
         name: (parent, _, { dataSources }) => {
             return dataSources.itemsDb.getItemName(parent.itemId);
         },
+        evolution_criteria_name: (parent) => parent.evolution_criteria_name,
         cost: (parent, _, { dataSources }) => {
             return dataSources.itemsDb.getItemCost(parent.itemId);
         },

@@ -4,6 +4,7 @@ const moveResolvers = {
         name: (parent, _, { dataSources }) => {
             return dataSources.movesDb.getMoveName(parent.moveId);
         },
+        evolution_criteria_name: (parent) => parent.evolution_criteria_name,
         type: async (parent, _, { dataSources }) => {
             const typeId = await dataSources.movesDb.getMoveTypeId(parent.moveId);
             return {
@@ -62,6 +63,27 @@ const moveResolvers = {
         },
         games: (parent) => {
             return parent.id;
+        },
+        machine: async (parent, _, { dataSources }) => {
+            // Only return machine data if the learn method is 'machine'
+            const method = await dataSources.movesDb.getSinglePokemonMoveLearnMethodName(
+                parent.move_learn_method_id
+            );
+            
+            if (method === 'machine') {
+                return dataSources.movesDb.getMachineForMove(
+                    parent.move_id,
+                    parent.version_group_id
+                );
+            }
+            
+            return null;
+        },
+    },
+    Machine: {
+        machine_number: (parent) => parent.machine_number,
+        item: (parent) => {
+            return { itemId: parent.item_id };
         },
     }
 }

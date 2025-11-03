@@ -69,6 +69,9 @@ const pokemonResolvers = {
         egg_groups: (parent, _, { dataSources }) => {
             return dataSources.pokemonDb.getSinglePokemonEggGroupIds(parent);
         },
+        image: (parent, _, { dataSources }) => {
+            return dataSources.pokemonDb.getSinglePokemonImageUrl(parent);
+        },
         sprites: (parent, _, { dataSources }) => {
             return dataSources.pokemonDb.getSinglePokemonSprites(parent);
         },
@@ -134,11 +137,14 @@ const pokemonResolvers = {
                 parent
             );
         },
-        pokedex_entries: (parent, _, { dataSources }) => {
-            return dataSources.pokemonDb.getSinglePokemonPokedexEntries(parent);
+        pokedex_entries: (parent, args, { dataSources }) => {
+            return dataSources.pokemonDb.getSinglePokemonPokedexEntries(parent, args.filterByForm);
         },
         is_default: (parent, _, { dataSources }) => {
             return dataSources.pokemonDb.getSinglePokemonIsDefault(parent);
+        },
+        variants: (parent, _, { dataSources }) => {
+            return dataSources.pokemonDb.getSinglePokemonVariants(parent);
         },
     }
 };
